@@ -1,0 +1,174 @@
+createOrReplace
+
+	table financials
+		lineageTag: 3b908477-18a9-4d5a-822d-03627a554ae4
+
+		measure Measure = SUM(financials[Profit])
+			lineageTag: da7fb852-626a-4180-9433-6a1522ba0019
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Segment
+			dataType: string
+			lineageTag: 6b9f231e-37e0-4d98-b9a5-b3c90cb5ca7a
+			summarizeBy: none
+			sourceColumn: Segment
+
+			annotation SummarizationSetBy = Automatic
+
+		column Country
+			dataType: string
+			lineageTag: a6e61a58-fed0-41db-805e-5c54515a4bea
+			summarizeBy: none
+			sourceColumn: Country
+
+			annotation SummarizationSetBy = Automatic
+
+		column Product
+			dataType: string
+			lineageTag: e56e5437-1254-44e6-a0f5-bf26bc799a72
+			summarizeBy: none
+			sourceColumn: Product
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Discount Band'
+			dataType: string
+			lineageTag: 3ea58108-65e9-4e9b-89f7-564278cf7fd7
+			summarizeBy: none
+			sourceColumn: Discount Band
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Units Sold'
+			dataType: double
+			lineageTag: 1a9874ba-54b7-4514-9f04-66f037ecc6d6
+			summarizeBy: sum
+			sourceColumn: Units Sold
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column 'Manufacturing Price'
+			dataType: int64
+			formatString: 0
+			lineageTag: be0dc86e-d0a1-4fb5-badb-7dad68834157
+			summarizeBy: sum
+			sourceColumn: Manufacturing Price
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Sale Price'
+			dataType: int64
+			formatString: 0
+			lineageTag: 7084fc70-eec3-4d16-b6a2-9085d783bd75
+			summarizeBy: sum
+			sourceColumn: Sale Price
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Gross Sales'
+			dataType: double
+			lineageTag: 053d28b8-6815-4bce-a637-4f127efb7612
+			summarizeBy: sum
+			sourceColumn: Gross Sales
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Discounts
+			dataType: double
+			lineageTag: 4dc73f74-9f5b-4489-bca8-7dbdd58b99d4
+			summarizeBy: sum
+			sourceColumn: Discounts
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Sales
+			dataType: double
+			lineageTag: 4a0b8d1c-2551-4221-8b2d-13f506048bed
+			summarizeBy: sum
+			sourceColumn: Sales
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column COGS
+			dataType: double
+			lineageTag: 82876fbf-4b47-4ac5-a4d2-835d58ea61c7
+			summarizeBy: sum
+			sourceColumn: COGS
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Profit
+			dataType: double
+			lineageTag: adad9d0b-4521-44c5-88fb-2644247b0626
+			summarizeBy: sum
+			sourceColumn: Profit
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Date
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: 048e6981-eac6-413b-b628-9c51e878340d
+			summarizeBy: none
+			sourceColumn: Date
+
+			variation Variation
+				isDefault
+				relationship: 4e251cd7-0713-432a-b70a-05d7fc91b17d
+				defaultHierarchy: LocalDateTable_1c6f0da3-a39b-41f7-9455-9476655df739.'Date Hierarchy'
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column 'Month Number'
+			dataType: int64
+			formatString: 0
+			lineageTag: 0f792698-74fb-4a3d-b7ef-a0cc6bf0932c
+			summarizeBy: sum
+			sourceColumn: Month Number
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Month Name'
+			dataType: string
+			lineageTag: 5dddc27b-332b-4db1-88ae-ae96a83e1768
+			summarizeBy: none
+			sourceColumn: Month Name
+
+			annotation SummarizationSetBy = Automatic
+
+		column Year
+			dataType: int64
+			formatString: 0
+			lineageTag: 1ed684eb-d9bf-461e-b15e-4815fb290a1a
+			summarizeBy: sum
+			sourceColumn: Year
+
+			annotation SummarizationSetBy = Automatic
+
+		partition financials = m
+			mode: import
+			source =
+					let
+					 Source = Excel.Workbook(File.Contents("C:\Program Files\WindowsApps\Microsoft.MicrosoftPowerBIDesktop_2.146.1254.0_x64__8wekyb3d8bbwe\bin\SampleData\Financial Sample.xlsx"), null, true),
+					    financials_Table = Source{[Item="financials",Kind="Table"]}[Data],
+					    #"Changed Type" = Table.TransformColumnTypes(financials_Table,{{"Segment", type text}, {"Country", type text}, {"Product", type text}, {"Discount Band", type text}, {"Units Sold", type number}, {"Manufacturing Price", Int64.Type}, {"Sale Price", Int64.Type}, {"Gross Sales", type number}, {"Discounts", type number}, {"Sales", type number}, {"COGS", type number}, {"Profit", type number}, {"Date", type date}, {"Month Number", Int64.Type}, {"Month Name", type text}, {"Year", Int64.Type}})
+					in
+					 #"Changed Type"
+
+		annotation PBI_ResultType = Table
+

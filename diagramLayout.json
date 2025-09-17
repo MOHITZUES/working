@@ -1,0 +1,48 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 307,
+            "y": 57
+          },
+          "nodeIndex": "final dataset",
+          "nodeLineageTag": "700d4b5a-3658-4dc7-adfa-74c2aacd01da",
+          "size": {
+            "height": 268,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 579,
+            "y": 54.5
+          },
+          "nodeIndex": "6 -Hospital-Data_csv",
+          "nodeLineageTag": "988511ff-09dd-4ce2-a8bc-774d5b8fd3f7",
+          "size": {
+            "height": 271,
+            "width": 234
+          },
+          "zIndex": 2
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

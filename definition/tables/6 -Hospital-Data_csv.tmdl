@@ -1,0 +1,86 @@
+table '6 -Hospital-Data_csv'
+	lineageTag: 988511ff-09dd-4ce2-a8bc-774d5b8fd3f7
+
+	column Description
+		dataType: string
+		lineageTag: 9e70a1dc-7311-4ec1-a7c2-b53218f56c6e
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Basic Unit'
+		dataType: string
+		lineageTag: 8986a340-c0a8-4792-b5be-f6462ae8d622
+		summarizeBy: none
+		sourceColumn: Basic Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'begining balance'
+		dataType: double
+		lineageTag: 9adde030-4c89-4446-be1e-e49f7e28a306
+		summarizeBy: sum
+		sourceColumn: begining balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column recieved
+		dataType: double
+		lineageTag: f42993da-70cc-4e4b-814a-12aded4f7877
+		summarizeBy: sum
+		sourceColumn: recieved
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column despiened
+		dataType: double
+		lineageTag: 2efa12ca-b8b5-4f24-a851-854e3cce0068
+		summarizeBy: sum
+		sourceColumn: despiened
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'loass and adjustment'
+		dataType: double
+		lineageTag: 4428a20c-fe77-4148-9d38-23540338dcb1
+		summarizeBy: sum
+		sourceColumn: loass and adjustment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'ending balance'
+		dataType: double
+		lineageTag: fbcc0b81-07da-4c78-9bcb-2cd6dfc72da6
+		summarizeBy: sum
+		sourceColumn: ending balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition '6 -Hospital-Data_csv' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Users\LENOVO 2\Documents\DATA CLEANING\6.-Hospital-Data_csv.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}, {"Column4", type text}, {"Column5", type text}, {"Column6", type text}, {"Column7", type text}}),
+				    #"Removed Top Rows" = Table.Skip(#"Changed Type",7),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"Description", type text}, {"Basic Unit", type text}, {"Beginning Balance ", type number}, {"Quantity Received ", Int64.Type}, {"Quantity Dispensed ", type number}, {"Losses and Adjustments", Int64.Type}, {"Ending Balance (Physical Count)", type number}}),
+				    #"Grouped Rows" = Table.Group(#"Changed Type1", {"Description", "Basic Unit"}, {{"begining balance", each List.Sum([#"Beginning Balance "]), type nullable number}, {"recieved", each List.Sum([#"Quantity Received "]), type nullable number}, {"despiened", each List.Sum([#"Quantity Dispensed "]), type nullable number}, {"loass and adjustment", each List.Sum([Losses and Adjustments]), type nullable number}, {"ending balance", each List.Sum([#"Ending Balance (Physical Count)"]), type nullable number}})
+				in
+				    #"Grouped Rows"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

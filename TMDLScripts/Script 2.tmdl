@@ -1,0 +1,125 @@
+createOrReplace
+
+	table categorised
+		lineageTag: 3753fbdd-e904-414a-8f9d-3d6efbc7b3cd
+		
+		measure amt = SUM('final dataset'[Amount])
+			lineageTag: c7928bf7-3b0f-4304-b828-21276f81aa20
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+		measure amts = SUM('final dataset'[Amount])
+		
+		column 'Description.1'
+			dataType: string
+			lineageTag: 5477b9be-378d-4055-a9fb-af8900c04b1d
+			summarizeBy: none
+			sourceColumn: Description.1
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Description.2'
+			dataType: string
+			lineageTag: c8ca2250-0f4d-4a3b-ba30-770ff0bfc3d0
+			summarizeBy: none
+			sourceColumn: Description.2
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Basic Unit'
+			dataType: string
+			lineageTag: 97a99268-abe1-4165-ab3f-7e32170c2da7
+			summarizeBy: none
+			sourceColumn: Basic Unit
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'begining balance'
+			dataType: double
+			lineageTag: 4434e667-5c17-45b2-8d3b-07dd20517b51
+			summarizeBy: sum
+			sourceColumn: begining balance
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column recieved
+			dataType: double
+			lineageTag: 489efe54-c4b4-40b4-82c3-c64e9f740049
+			summarizeBy: sum
+			sourceColumn: recieved
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column despiened
+			dataType: double
+			lineageTag: 8e53740a-a9f4-446f-86a9-47caef700702
+			summarizeBy: sum
+			sourceColumn: despiened
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column 'loass and adjustment'
+			dataType: double
+			lineageTag: 453a1c4f-3225-46b8-8093-fbd328752a90
+			summarizeBy: sum
+			sourceColumn: loass and adjustment
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column 'ending balance'
+			dataType: double
+			lineageTag: 058dcd3d-a617-4564-8a67-61c89dafed53
+			summarizeBy: sum
+			sourceColumn: ending balance
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Query4
+			dataType: string
+			lineageTag: b6156c18-aa00-4a24-922c-411e0be6a15b
+			summarizeBy: none
+			sourceColumn: Query4
+
+			annotation SummarizationSetBy = Automatic
+
+		partition categorised = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents("C:\Users\LENOVO 2\Documents\DATA CLEANING\6.-Hospital-Data_csv.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+					    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}, {"Column4", type text}, {"Column5", type text}, {"Column6", type text}, {"Column7", type text}}),
+					    #"Removed Top Rows" = Table.Skip(#"Changed Type",7),
+					    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+					    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"Description", type text}, {"Basic Unit", type text}, {"Beginning Balance ", type number}, {"Quantity Received ", Int64.Type}, {"Quantity Dispensed ", type number}, {"Losses and Adjustments", Int64.Type}, {"Ending Balance (Physical Count)", type number}}),
+					    #"Grouped Rows" = Table.Group(#"Changed Type1", {"Description", "Basic Unit"}, {{"begining balance", each List.Sum([#"Beginning Balance "]), type nullable number}, {"recieved", each List.Sum([#"Quantity Received "]), type nullable number}, {"despiened", each List.Sum([#"Quantity Dispensed "]), type nullable number}, {"loass and adjustment", each List.Sum([Losses and Adjustments]), type nullable number}, {"ending balance", each List.Sum([#"Ending Balance (Physical Count)"]), type nullable number}}),
+					    #"Lowercased Text" = Table.TransformColumns(#"Grouped Rows",{{"Description", Text.Lower, type text}}),
+					    #"Filtered Rows" = Table.SelectRows(#"Lowercased Text", each Text.StartsWith([Description], "tab") or Text.StartsWith([Description], "cap") or Text.StartsWith([Description], "susp") or Text.StartsWith([Description], "inj") or Text.StartsWith([Description], "syr") or Text.StartsWith([Description], "syp")),
+					    #"Replaced Value" = Table.ReplaceValue(#"Filtered Rows","inj.","inj ",Replacer.ReplaceText,{"Description"}),
+					    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","syr.","syr ",Replacer.ReplaceText,{"Description"}),
+					    #"Split Column by Delimiter" = Table.SplitColumn(#"Replaced Value1", "Description", Splitter.SplitTextByEachDelimiter({" "}, QuoteStyle.Csv, false), {"Description.1", "Description.2"}),
+					    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Description.1", type text}, {"Description.2", type text}}),
+					    #"Replaced Value2" = Table.ReplaceValue(#"Changed Type2",",","",Replacer.ReplaceText,{"Description.1"}),
+					    #"Replaced Value3" = Table.ReplaceValue(#"Replaced Value2",".","",Replacer.ReplaceText,{"Description.1"}),
+					    #"Replaced Value4" = Table.ReplaceValue(#"Replaced Value3","tabs","tab",Replacer.ReplaceText,{"Description.1"}),
+					    #"Replaced Value5" = Table.ReplaceValue(#"Replaced Value4","caps","cap",Replacer.ReplaceText,{"Description.1"}),
+					    #"Replaced Value6" = Table.ReplaceValue(#"Replaced Value5","syringe","syr",Replacer.ReplaceText,{"Description.1"}),
+					    #"Replaced Value7" = Table.ReplaceValue(#"Replaced Value6","syrup","syp",Replacer.ReplaceText,{"Description.1"}),
+					    #"Capitalized Each Word" = Table.TransformColumns(#"Replaced Value7",{{"Description.1", Text.Proper, type text}}),
+					    #"Invoked Custom Function" = Table.AddColumn(#"Capitalized Each Word", "Query4", each Query4([Description.2])),
+					    #"Reordered Columns" = Table.ReorderColumns(#"Invoked Custom Function",{"Description.1", "Description.2", "Query4", "Basic Unit", "begining balance", "recieved", "despiened", "loass and adjustment", "ending balance"})
+					in
+					    #"Reordered Columns"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+

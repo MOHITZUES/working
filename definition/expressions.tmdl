@@ -1,0 +1,157 @@
+expression Query1 = ```
+		(a as date,b as date)=> 
+		Date.Year(DateTime.LocalNow()) - Date.Year(b)
+		
+		
+		/**
+		
+		(a as number,b as number,c as nullable text)=> 
+		if c="add" then a+b
+		else if c="div" then a/b
+		else if c="multi" then a*b
+		else a-b
+		
+		(a as number)=> 
+		if a>=0 then "positive" else "negative"
+		
+		
+		(a as number)=> 
+		if Number.Mod(a,2)=0 then "even" else "odd"
+		
+		text to number
+		
+		(a as text)=> 
+		Number.FromText(a)
+		
+		number to text
+		
+		(a as any)=> 
+		Text.From(a)
+		
+		(a as number,b as number,c as number)=> 
+		#date(a,b,c)
+		
+		(a as number,b as number,c as number)=> 
+		List.Reverse(List.Numbers(a,b,c))
+		
+		(a as number,b as number,c as number)=> 
+		Text.From(a)&"||"&Text.From(b)
+		
+		(a as text)=> 
+		Text.Length(a)
+		
+		
+		
+		**/
+		```
+	lineageTag: cdd903a4-ebae-4516-9616-192205c86896
+	queryGroup: functions
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression Query2 = ```
+		(a as date,b as date)=> 
+		Duration.Days(a-b)
+		```
+	lineageTag: 34e04db7-0716-41a3-9aa4-bd59903770ea
+	queryGroup: functions
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression Query3 =
+		(a as date,c as text)=>
+		if c="year" then   Date.Year(DateTime.LocalNow()) - Date.Year(a)
+		else    Date.Month(DateTime.LocalNow()) - Date.Month(a)
+	lineageTag: 376bb77b-262b-4ba9-9fb4-a52bd926db76
+	queryGroup: functions
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression 'Dirty 8 (3)' =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\Users\LENOVO 2\Documents\DATA CLEANING\8.-Invoices.xlsx"), null, true),
+		    #"Dirty 8_Sheet" = Source{[Item="Dirty 8",Kind="Sheet"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(#"Dirty 8_Sheet",{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}}),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Changed Type", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order ID", type text}, {"Category", type text}, {"Amount", type text}}),
+		    #"Split Column by Delimiter" = Table.SplitColumn(#"Changed Type1", "Category", Splitter.SplitTextByDelimiter("|", QuoteStyle.None), {"Category.1", "Category.2", "Category.3", "Category.4", "Category.5"}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Category.1", type text}, {"Category.2", type text}, {"Category.3", type text}, {"Category.4", type text}, {"Category.5", type text}}),
+		    #"Split Column by Delimiter1" = Table.SplitColumn(#"Changed Type2", "Amount", Splitter.SplitTextByDelimiter("|", QuoteStyle.Csv), {"Amount.1", "Amount.2", "Amount.3", "Amount.4", "Amount.5"}),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Split Column by Delimiter1",{{"Amount.1", type number}, {"Amount.2", type number}, {"Amount.3", type number}, {"Amount.4", type number}, {"Amount.5", type number}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type3",{"Order ID", "Category.2", "Amount.2"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"Category.2", "Category"}, {"Amount.2", "Amount"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 25c6e700-949d-41f2-a4fa-65a2f96578db
+	queryGroup: dependency
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Dirty 8 (2)' =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\Users\LENOVO 2\Documents\DATA CLEANING\8.-Invoices.xlsx"), null, true),
+		    #"Dirty 8_Sheet" = Source{[Item="Dirty 8",Kind="Sheet"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(#"Dirty 8_Sheet",{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}}),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Changed Type", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order ID", type text}, {"Category", type text}, {"Amount", type text}}),
+		    #"Split Column by Delimiter" = Table.SplitColumn(#"Changed Type1", "Category", Splitter.SplitTextByDelimiter("|", QuoteStyle.None), {"Category.1", "Category.2", "Category.3", "Category.4", "Category.5"}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Category.1", type text}, {"Category.2", type text}, {"Category.3", type text}, {"Category.4", type text}, {"Category.5", type text}}),
+		    #"Split Column by Delimiter1" = Table.SplitColumn(#"Changed Type2", "Amount", Splitter.SplitTextByDelimiter("|", QuoteStyle.Csv), {"Amount.1", "Amount.2", "Amount.3", "Amount.4", "Amount.5"}),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Split Column by Delimiter1",{{"Amount.1", type number}, {"Amount.2", type number}, {"Amount.3", type number}, {"Amount.4", type number}, {"Amount.5", type number}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type3",{"Order ID", "Category.1", "Amount.1"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"Category.1", "Category"}, {"Amount.1", "Amount"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: f184d8e4-5515-44c0-8394-f1fc3926c814
+	queryGroup: dependency
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Dirty 8 (4)' =
+		let
+		    Source = Excel.Workbook(File.Contents("C:\Users\LENOVO 2\Documents\DATA CLEANING\8.-Invoices.xlsx"), null, true),
+		    #"Dirty 8_Sheet" = Source{[Item="Dirty 8",Kind="Sheet"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(#"Dirty 8_Sheet",{{"Column1", type text}, {"Column2", type text}, {"Column3", type text}}),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Changed Type", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order ID", type text}, {"Category", type text}, {"Amount", type text}}),
+		    #"Split Column by Delimiter" = Table.SplitColumn(#"Changed Type1", "Category", Splitter.SplitTextByDelimiter("|", QuoteStyle.None), {"Category.1", "Category.2", "Category.3", "Category.4", "Category.5"}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Category.1", type text}, {"Category.2", type text}, {"Category.3", type text}, {"Category.4", type text}, {"Category.5", type text}}),
+		    #"Split Column by Delimiter1" = Table.SplitColumn(#"Changed Type2", "Amount", Splitter.SplitTextByDelimiter("|", QuoteStyle.Csv), {"Amount.1", "Amount.2", "Amount.3", "Amount.4", "Amount.5"}),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Split Column by Delimiter1",{{"Amount.1", type number}, {"Amount.2", type number}, {"Amount.3", type number}, {"Amount.4", type number}, {"Amount.5", type number}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type3",{"Order ID", "Category.3", "Amount.3"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"Category.3", "Category"}, {"Amount.3", "Amount"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 3ea59b78-7a8b-4af8-bc90-a4c41f8746f6
+	queryGroup: dependency
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Query4 =
+		(TextInput as text) as text =>
+		let
+		    chars = Text.ToList(TextInput),
+		    numbersOnly = List.Select(chars, each _ >= "0" and _ <= "9"),
+		    result = Text.Combine(numbersOnly, ""),
+		    rs= if Text.Length(result)=0 then ""
+		    else result&" mg"
+		in
+		    rs
+	lineageTag: 7392e091-d4ab-4087-b158-dd3b5f57abdb
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+

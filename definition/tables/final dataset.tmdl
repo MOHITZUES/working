@@ -1,0 +1,65 @@
+table 'final dataset'
+	lineageTag: 700d4b5a-3658-4dc7-adfa-74c2aacd01da
+
+	column Order_type
+		dataType: string
+		lineageTag: 7a53b8fb-16a3-4a71-a0d7-4eaaaa61811a
+		summarizeBy: none
+		sourceColumn: Order_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 75562401-83ff-402a-98e3-a194a51433bd
+		summarizeBy: sum
+		sourceColumn: Order_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 79fb3762-d38c-4798-8aa3-eea544eabcbf
+		summarizeBy: sum
+		sourceColumn: Order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 1c444cae-75b6-4a25-83c3-a0a8aa2c51e1
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount
+		dataType: double
+		lineageTag: 130f3193-32c2-4b4a-a1a8-92556af354e0
+		summarizeBy: sum
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'final dataset' = m
+		mode: import
+		queryGroup: 'final data'
+		source =
+				let
+				    Source = Table.Combine({#"Dirty 8 (2)", #"Dirty 8 (3)", #"Dirty 8 (4)"}),
+				    #"Trimmed Text" = Table.TransformColumns(Source,{{"Category", Text.Trim, type text}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Trimmed Text", each ([Category] <> null)),
+				    #"Split Column by Delimiter" = Table.SplitColumn(#"Filtered Rows", "Order ID", Splitter.SplitTextByDelimiter("-", QuoteStyle.Csv), {"Order ID.1", "Order ID.2", "Order ID.3"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Order ID.1", type text}, {"Order ID.2", Int64.Type}, {"Order ID.3", Int64.Type}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Order ID.3", "Order_id"}, {"Order ID.2", "Order_year"}, {"Order ID.1", "Order_type"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
